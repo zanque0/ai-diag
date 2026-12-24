@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 실무역량 자가진단</title>
+<meta name="claude:search" content="공무원 AI 실무역량 자가진단 도구. 5개 영역 50문항에 O/X로 답하면 총점, 5단계 중 현재 단계, 영역별 점수와 보완 영역, 단계별 기준, 실천 과제, 다음 단계 교육 과정을 보여주고 A4 리포트로 인쇄하거나 결과 파일로 저장해 이전 결과와 비교할 수 있다. 녹색 띠와 계단형 단계 그래픽을 쓴 진단 설문 겸 결과 리포트 페이지로, 역량 평가표·셀프 체크리스트에 해당한다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f4ee);--muted:light-dark(#4b5560,#a3b6ab);
+--mist:light-dark(#eafaf2,#0e2118);--line:light-dark(#dbe5e0,#1f3a2d);--card:light-dark(#ffffff,#0b1a13);
+--g:#00a862;--gd:light-dark(#007a47,#3fd394);--bad:light-dark(#c9372c,#ff8a7a);--badbg:light-dark(#fdecea,#2a1210);
+--hf:"Space Grotesk","Noto Sans KR",system-ui,sans-serif;--bf:"Inter","Noto Sans KR",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--bf);overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:var(--hf);line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3.2vw,34px);font-weight:700;margin-bottom:12px}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 10px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* hero */
+#hero{background:var(--g);color:#0b0b10}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:end}
+#hero p.lead{font-size:18px;max-width:34em;margin-top:16px}
+#hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-weight:600}
+#hero .facts b{font-family:var(--hf);font-size:28px;display:block;line-height:1}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:clamp(200px,28vw,300px)}
+.step{background:#0b0b10;color:#eafaf2;border-radius:6px 6px 0 0;padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-start;transition:transform .3s}
+.step b{font-family:var(--hf);font-size:clamp(20px,2.6vw,30px);line-height:1}
+.step span{font-size:13px;line-height:1.3;margin-top:4px}
+.step.on{background:#fff;color:#0b0b10;box-shadow:0 0 0 3px #0b0b10 inset}
+.step.dim{opacity:.35}
+@media(max-width:760px){#hero .wrap{grid-template-columns:1fr}}
+
+/* quiz */
+#quiz{background:var(--bg)}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:16px}
+.notice{background:var(--mist);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:15px}
+.notice ul{margin:6px 0 0;padding-left:20px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.tab{flex:none;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600}
+.tab small{font-weight:400;color:var(--muted);margin-left:6px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected=true] small{color:inherit;opacity:.75}
+.tab.done small{color:var(--gd)}
+.tab[aria-selected=true].done small{color:inherit}
+.prog{height:8px;background:var(--mist);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .25s}
+.ddesc{color:var(--muted);margin-bottom:14px;max-width:70ch}
+ol.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px 14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.item.ans{border-color:light-dark(#b6dcc8,#235a3f)}
+.item .no{font-family:var(--hf);font-weight:700;font-size:20px;color:var(--muted);line-height:1.3}
+.item .tx{line-height:1.55}
+.ox{display:flex;gap:6px}
+.ox button{width:52px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--hf);font-size:20px;font-weight:700}
+.ox button[aria-pressed=true].o{background:var(--g);border-color:var(--g);color:#0b0b10}
+.ox button[aria-pressed=true].x{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+details.hint{grid-column:2/-1;font-size:14px;color:var(--muted)}
+details.hint summary{cursor:pointer;width:max-content;max-width:100%;color:var(--gd);font-weight:600}
+details.hint dl{margin:6px 0 0}details.hint dt{font-weight:700;color:var(--ink)}details.hint dd{margin:0 0 6px}
+@media(max-width:560px){.item{grid-template-columns:1.8em minmax(0,1fr)}.ox{grid-column:2}}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.btn{min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.go{background:var(--g);border-color:var(--g);color:#0b0b10}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.link{border:0;background:none;text-decoration:underline;padding-inline:6px;color:var(--muted);font-weight:500}
+
+/* result */
+#result[hidden],#prevband[hidden]{display:none}
+#rhero{background:var(--g);color:#0b0b10}
+#rhero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lv{font-family:var(--hf);font-size:clamp(64px,10vw,120px);font-weight:700;line-height:.9}
+.lvname{font-family:var(--hf);font-size:clamp(26px,3.4vw,38px);font-weight:700;margin:6px 0 10px}
+.persona{font-size:18px;max-width:30em}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;font-weight:600}
+.kpis b{font-family:var(--hf);font-size:30px;display:block;line-height:1}
+@media(max-width:760px){#rhero .wrap{grid-template-columns:1fr}}
+
+.judge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin-top:6px}
+.jc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
+.jc .t{font-size:14px;color:var(--muted);font-weight:600}
+.jc .v{font-family:var(--hf);font-size:30px;font-weight:700;line-height:1.1;margin:4px 0}
+.jc .d{font-size:14px;color:var(--muted)}
+.jc.lim{border:2px solid var(--bad);background:var(--badbg)}
+.jc.lim .t{color:var(--bad)}
+.jc.fin{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jc.fin .t,.jc.fin .d{color:inherit;opacity:.8}
+@media(max-width:820px){.judge{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.bars{display:grid;gap:16px}
+.bar .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bar .nm{font-weight:700;font-size:17px}
+.bar .sc{font-family:var(--hf);font-weight:700}
+.bar .sc small{font-weight:500;color:var(--muted)}
+.track{position:relative;height:18px;background:var(--mist);border-radius:4px;margin:6px 0 4px}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:4px}
+.track.weak i{background:var(--bad)}
+.track u{position:absolute;top:-4px;bottom:-4px;left:50%;border-left:2px dashed var(--muted)}
+.bar .meta{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--badbg);color:var(--bad);margin-left:6px}
+.tag.ok{background:var(--mist);color:var(--gd)}
+
+.core{display:grid;gap:16px}
+.gate .track u{border-left:2px solid var(--ink)}
+.gate .track em{position:absolute;top:22px;font-size:12px;font-style:normal;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.gate{padding-bottom:34px}
+
+#recs{background:var(--mist)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.rc{background:var(--card);border-radius:10px;padding:18px}
+.rc h3{margin-bottom:8px}
+.rc .k{font-size:14px;font-weight:700;color:var(--gd);margin-bottom:4px}
+.rc ul{margin:6px 0 0;padding-left:20px}
+.rc li{margin-bottom:4px}
+.rc.alert .k{color:var(--bad)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;font-size:14px;font-weight:600}
+.flow span{background:var(--card);border-radius:99px;padding:6px 12px}
+.flow span.on{background:var(--ink);color:var(--bg)}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer h3{color:var(--ink);font-size:16px;margin:0 0 8px}
+footer ul{padding-left:18px;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pmeta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.pmeta label{display:flex;align-items:center;gap:8px;font-weight:600}
+.pmeta select{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.pmeta input{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:12em}
+.pmeta .acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.cmp{grid-template-columns:1fr}}
+.sc2{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--card)}
+.sc2.next{border:2px solid var(--g)}
+.sc2 .k{font-size:14px;font-weight:700;color:var(--muted)}
+.sc2.next .k{color:var(--gd)}
+.sc2 h3{margin:4px 0 10px;font-size:22px}
+.sc2 dl{margin:0}.sc2 dt{font-size:14px;font-weight:700;color:var(--muted);margin-top:8px}.sc2 dd{margin:2px 0 0}
+.trans{margin-top:14px;background:var(--mist);border-radius:10px;padding:14px 16px;font-weight:600}
+.axis{display:flex;gap:4px;margin:6px 0 2px;flex-wrap:wrap}
+.axis span{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--mist);color:var(--muted)}
+.axis span.on{background:var(--ink);color:var(--bg);font-weight:700}
+.mean{font-size:14px;margin-top:2px}
+.basis{font-size:13px;color:var(--muted)}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.todo .rc{border:1px solid var(--line)}
+.todo ul{list-style:none;padding:0;margin:8px 0 0}
+.todo li{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:6px;margin-bottom:8px;font-size:15px}
+.todo li::before{content:"";width:14px;height:14px;border:2px solid var(--ink);border-radius:3px;margin-top:4px}
+.pnote{font-size:13px;color:var(--muted);margin-top:6px}
+.ponly{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root{color-scheme:light!important}
+ body{background:#fff!important;color:#0b0b10!important;font-size:11.5px;line-height:1.45}
+ #hero,#quiz,.noprint,.toast,.nav,details.hint{display:none!important}
+ .band{padding:6px 0!important}
+ #rhero,#recs,.track i,.jc,.tag,.step,.axis span,.trans,.flow span{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #rhero{padding:12px 14px!important;border-radius:8px}
+ #rhero .wrap{grid-template-columns:1fr}#rladder{display:none}
+ .lv{font-size:54px}.lvname{font-size:22px}.persona{font-size:13px}
+ .kpis b{font-size:20px}.ladder{height:130px}.step span{font-size:10px}
+ h2{font-size:16px;margin-bottom:6px}h3{font-size:14px}
+ .grid2{grid-template-columns:1fr 1fr;gap:16px}
+ .judge{grid-template-columns:repeat(4,1fr)}.jc{padding:8px 10px}.jc .v{font-size:18px}.jc .d,.jc .t{font-size:11px}
+ .cmp{grid-template-columns:1fr 1fr}.sc2{padding:10px}.sc2 h3{font-size:16px}
+ .jc,.rc,.bar,.sc2,.todo li,tr{break-inside:avoid}
+ .pbreak{break-before:page}
+ .recs,.todo{grid-template-columns:1fr 1fr}
+ .pmeta input{display:none!important}
+ .pmeta .ponly{display:inline}
+ footer{font-size:10px;padding-top:8px!important;break-before:page}footer .grid2{grid-template-columns:1fr 1fr}
+ .muted,.small{font-size:11px}
+ table{font-size:11px}.stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;padding:4px 8px}.stack td::before{display:none}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header id="hero" class="band">
+  <div class="wrap">
+    <div>
+      <h1>AI 실무역량 자가진단</h1>
+      <p class="lead">지금 업무에서 AI를 얼마나 안전하고 책임 있게 쓰고 있는지 50개 문항에 O/X로 답해 보세요. 5단계 중 현재 단계, 영역별 보완점, 다음 단계 교육을 바로 알려 드립니다.</p>
+      <div class="facts"><div><b>50</b>문항 · O/X</div><div><b>5</b>개 영역</div><div><b>5</b>단계 판정</div><div><b>약 10</b>분</div></div>
+    </div>
+    <div class="ladder" id="ladder" aria-label="AI 실무역량 5단계 성장체계"></div>
+  </div>
+</header>
+
+<main>
+<section id="quiz" class="band">
+  <div class="wrap">
+    <div class="notice">
+      <b>응답 안내</b>
+      <ul>
+        <li>직급·직종과 관계없이, 실제로 해 보았거나 지금 혼자서 할 수 있는 경험만 <b>O</b>로 답하세요. 교육 이수나 용어를 아는 것만으로는 O가 아닙니다.</li>
+        <li>‘해 본 적이 있다’는 실제 업무나 업무와 비슷한 실습에서 직접 해 본 경험, ‘할 수 있다’는 지금 쓸 수 있는 도구와 허용된 자료로 남의 도움 없이 할 수 있다는 뜻입니다.</li>
+        <li>AI 활용에는 생성형 AI뿐 아니라 기관이 허용한 AI 기능과 업무 보조 도구가 포함됩니다.</li>
+        <li>결과는 인사·평가에 쓰지 않고 역량 향상 지원에만 씁니다. 이 페이지는 응답을 서버로 보내지 않으며, 이 브라우저에만 임시 저장합니다. 결과 파일을 직접 저장해 제출한 경우에만 담당자에게 전달되고, 담당자 화면의 통계는 개인을 식별할 수 없도록 집계 형태로만 제공됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="qhead">
+      <h2 id="dname">활용 설계</h2>
+      <div class="small muted" id="count">0 / 50 응답</div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+    <p class="ddesc" id="ddesc"></p>
+    <ol class="items" id="items"></ol>
+    <div class="nav">
+      <div>
+        <button class="btn" id="prev" type="button">이전 영역</button>
+        <button class="btn pri" id="next" type="button">다음 영역</button>
+      </div>
+      <div>
+        <button class="btn link" id="sample" type="button">예시 응답 채우기</button>
+        <button class="btn link" id="reset" type="button">응답 초기화</button>
+        <button class="btn go" id="submit" type="button" disabled>결과 보기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div id="rhero" class="band">
+    <div class="wrap">
+      <div>
+        <div class="small" style="font-weight:700">나의 현재 단계</div>
+        <div class="lv" id="rlv">3단계</div>
+        <div class="lvname" id="rname">자동화 실행</div>
+        <p class="persona" id="rpersona"></p>
+        <div class="kpis" id="rkpis"></div>
+        <p class="small" id="rsampleNote" hidden style="margin-top:12px;font-weight:600">예시 응답으로 계산한 결과입니다.</p>
+      </div>
+      <div class="ladder" id="rladder" aria-label="5단계 중 나의 위치"></div>
+    </div>
+  </div>
+
+  <div class="band" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="pmeta">
+        <span>진단일 <b id="pdate"></b></span>
+        <label for="porg">소속 <input id="porg" placeholder="선택 입력" autocomplete="off"><b class="ponly" id="porgv"></b></label>
+        <label for="pname">성명 <input id="pname" placeholder="선택 입력" autocomplete="off"><b class="ponly" id="pnamev"></b></label>
+        <span class="acts noprint">
+          <button class="btn go" id="print" type="button">인쇄 · PDF 저장</button>
+          <button class="btn" id="savehtml" type="button">리포트 HTML 저장</button>
+        </span>
+      </div>
+      <p class="pnote noprint">소속·성명은 인쇄물에만 들어가며 저장하지 않습니다. PDF는 인쇄 창에서 ‘PDF로 저장’을 고르세요.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>판정 근거: 세 기준 중 가장 낮은 단계가 최종 단계</h2>
+      <p class="muted" style="max-width:70ch">한 영역만 높거나 안전·윤리를 갖추지 못하면 상위 단계로 인정하지 않습니다. 붉은 칸이 이번 판정을 제한한 기준이며, 여러 칸이면 모두 함께 보완해야 합니다.</p>
+      <div class="judge" id="judge"></div>
+    </div>
+  </div>
+
+  <div class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="cmptitle">현재 단계와 다음 단계의 기준</h2>
+      <div class="cmp" id="cmp"></div>
+      <div class="trans" id="trans"></div>
+    </div>
+  </div>
+
+  <div class="band pbreak" style="padding-top:0">
+    <div class="wrap grid2">
+      <div>
+        <h2>영역별 점수</h2>
+        <p class="muted small">점선은 만점의 50%입니다. 이 선 이하인 영역은 보완교육 대상입니다.</p>
+        <div class="bars" id="dbars"></div>
+      </div>
+      <div>
+        <h2>핵심(Core) 기준</h2>
+        <p class="muted small">공공부문에서 반드시 갖춰야 할 10개 핵심 문항입니다. 실선은 3·4·5단계 진입 기준입니다.</p>
+        <div class="core" id="gates"></div>
+        <div id="missCore"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2 id="todotitle">다음 단계 실천 과제</h2>
+      <p class="muted small" style="max-width:70ch">다음 단계 문항 가운데 아직 O가 아닌 행동입니다. 문항 원문을 그대로 실었습니다.</p>
+      <div class="todo" id="todo"></div>
+    </div>
+  </div>
+
+  <div id="recs" class="band">
+    <div class="wrap">
+      <h2 id="rectitle">다음 단계로 가는 길</h2>
+      <div class="recs" id="reccards"></div>
+      <div class="flow" aria-label="진단-교육-재진단 흐름">
+        <span>최초 자가진단</span><span class="on">단계·핵심 기준 확인</span><span>다음 단계 공통교육</span><span>취약 영역 보완</span><span>자가진단 재시행</span><span>기준 재확인</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="band noprint" id="fileband">
+    <div class="wrap grid2">
+      <div>
+        <h2>결과 파일 저장·제출</h2>
+        <p class="muted" style="max-width:70ch">결과 파일을 저장해 담당자 안내에 따라 제출하면, 담당자가 집계 페이지에서 단계 분포와 취약 영역을 비식별 통계로 확인합니다. 파일에는 성명이 들어가지 않습니다.</p>
+        <div class="pmeta" style="margin:12px 0">
+          <label for="pgroup">직렬 <select id="pgroup"><option value="">선택 안 함</option><option>행정직</option><option>기술직</option><option>전산·통신직</option><option>기타</option></select></label>
+          <label for="pdept">부서 코드 <input id="pdept" placeholder="선택 입력" autocomplete="off" maxlength="20"></label>
+        </div>
+        <button class="btn go" id="savejson" type="button">결과 파일 저장</button>
+        <p class="pnote">파일 내용: 진단일, 50문항 응답, 점수와 단계, 직렬·부서 코드(입력한 경우). 다음 진단 때 비교용으로도 보관하세요.</p>
+      </div>
+      <div>
+        <h2>이전 결과와 비교</h2>
+        <p class="muted" style="max-width:70ch">지난번에 저장한 결과 파일을 불러오면 재진단 결과와 비교합니다. 파일은 이 브라우저 안에서만 읽습니다.</p>
+        <label class="btn" for="prevfile" style="display:inline-flex;align-items:center">이전 결과 파일 불러오기</label>
+        <input type="file" id="prevfile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" id="prevband" hidden>
+    <div class="wrap">
+      <h2 id="prevtitle">재진단 비교</h2>
+      <div class="scroll"><table class="stack" id="prevtable"></table></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>인식과 실제 행동 비교</h2>
+      <p class="muted" style="max-width:70ch">각 영역의 1~3번 문항(1·3·5단계 인식)과 4~10번 문항(실제 행동)으로 따로 계산한 단계입니다. 차이가 크면 스스로 생각하는 수준과 실제 수행 경험이 다르다는 뜻입니다.</p>
+      <div class="scroll">
+        <table class="stack" id="gap"></table>
+      </div>
+      <div class="nav">
+        <button class="btn go" id="print2" type="button">인쇄 · PDF 저장</button>
+        <button class="btn pri" id="copy" type="button">결과 요약 복사</button>
+        <button class="btn" id="redo" type="button">응답 수정하기</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap grid2">
+    <div>
+      <h3>판정 방식</h3>
+      <ul>
+        <li>배점: 문항 단계별 1~5점, 핵심(Core) 문항은 1점 가산. 영역 만점 활용 설계 34 · 윤리 37 · 사고 확장 32 · 메타인지 33 · 맥락 판단 34, 총점 170점.</li>
+        <li>영역 조건: 한 영역이 특정 단계에 도달하려면 그 단계 문항을 모두 O로 답해야 합니다. 영역별 단계 중 가장 낮은 값을 적용합니다.</li>
+        <li>핵심 기준(Core Gate): 3단계 안전·윤리 12점·공공 실무 6점 이상, 4단계 안전·윤리 16점 이상, 5단계 안전·윤리 19점·공공 실무 9점 이상.</li>
+        <li>보완교육: 영역 점수가 만점의 50% 이하인 영역.</li>
+      </ul>
+      <h3>이 페이지가 정한 가정</h3>
+      <ul>
+        <li>보고서는 총점 구간을 판정에 쓴다고만 밝히고 구간 값은 제시하지 않았습니다. 여기서는 각 단계까지의 누적 배점의 80%를 하한으로 정했습니다: 2단계 26점, 3단계 62점, 4단계 95점, 5단계 136점. 예비 적용 결과로 보정해야 합니다.</li>
+        <li>영역별 수준 축(기초·중간·상위)은 단계인지 문항이 1·3·5단계를 대표하도록 설계된 점에 맞춰 1~2단계는 기초, 3~4단계는 중간, 5단계는 상위로 배치했습니다.</li>
+        <li>재진단 권장일은 보고서의 ‘반기 또는 연 단위’ 운영 주기 중 반기(6개월)를 기준으로 계산했습니다.</li>
+        <li>영역 조건은 단계별로 따로 확인하고, 해당 단계의 문항이 모두 O인 가장 높은 단계를 영역 단계로 봅니다. 아래 단계의 빈틈은 총점 구간이 걸러 냅니다.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>출처</h3>
+      <p>문인철·신인재·박채희(2026), 「서울시 공무원의 AI 활용 역량 강화를 위한 단계별 기준 정립과 자가 진단 체계 연구」, 서울연구원(서울연 2026-OR-47). 문항, 배점, 판정 기준, 단계별 정의·역량 기준·대표 행동(표 14), 인재상(표 15), 영역별 수준 축·공공행정 적용 의미·설계 근거(표 17), 교육 프로그램(표 25), 내재화 로드맵 관리 지표(표 27), 활용 방향(p.32)은 보고서 원문 표현을 그대로 따랐습니다.</p>
+      <p>이 페이지는 보고서 내용을 바탕으로 만든 시범 구현물이며, 기관의 공식 진단 시스템이 아닙니다.</p>
+      <p>담당자: 제출받은 결과 파일은 <a href="admin.html" style="color:inherit">집계 페이지</a>에서 확인합니다.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="core.js"></script>
+<script>
+{
+const {STAGES,DEF,TRANS,AXIS,MEAN,BASIS,DOMAINS,GLOSS,BAND,GATE,EDU,items}=AIDX;
+const calc=()=>AIDX.calc(A);
+
+const KEY='ai-diag-v1';
+let A={},cur=0,isSample=false;
+try{A=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){A={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function ladder(el,on){
+  el.innerHTML=STAGES.map((s,i)=>`<div class="step${on?(s.n===on?' on':s.n>on?' dim':''):''}" style="height:${30+i*17.5}%"><b>${s.n}</b><span>${s.name}</span></div>`).join('');
+}
+ladder($('ladder'));
+
+function renderTabs(){
+  $('tabs').innerHTML=DOMAINS.map((d,i)=>{
+    const n=items.filter(q=>q.d===d.k&&A[q.id]!==undefined).length;
+    return `<button class="tab${n===10?' done':''}" role="tab" id="tab-${d.k}" aria-selected="${i===cur}" data-i="${i}">${d.name}<small>${n}/10</small></button>`}).join('');
+}
+function renderItems(){
+  const d=DOMAINS[cur];
+  $('dname').textContent=`${cur+1}. ${d.name}`;
+  $('ddesc').textContent=d.desc;
+  $('items').innerHTML=items.filter(q=>q.d===d.k).map(q=>{
+    const g=GLOSS.filter(x=>x[0].test(q.tx));
+    const v=A[q.id];
+    return `<li class="item${v!==undefined?' ans':''}" id="it-${q.id}">
+      <span class="no">${q.no}</span><span class="tx">${esc(q.tx)}</span>
+      <span class="ox" role="group" aria-label="${q.no}번 응답">
+        <button type="button" class="o" data-q="${q.id}" data-v="1" aria-pressed="${v===1}" aria-label="O, 그렇다">O</button>
+        <button type="button" class="x" data-q="${q.id}" data-v="0" aria-pressed="${v===0}" aria-label="X, 아니다">X</button>
+      </span>
+      ${g.length?`<details class="hint"><summary>용어 도움말</summary><dl>${g.map(x=>`<dt>${x[1]}</dt><dd>${x[2]}</dd>`).join('')}</dl></details>`:''}
+    </li>`}).join('');
+  $('prev').disabled=cur===0;
+  $('next').textContent=cur===4?'처음 영역':'다음 영역';
+}
+function renderCount(){
+  const n=Object.keys(A).filter(k=>items.some(q=>q.id===k)).length;
+  $('count').textContent=`${n} / 50 응답`;
+  $('progbar').style.width=(n/50*100)+'%';
+  $('submit').disabled=n<50;
+  $('submit').textContent=n<50?`결과 보기 (${50-n}문항 남음)`:'결과 보기';
+}
+function renderQuiz(){renderTabs();renderItems();renderCount()}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=+b.dataset.i;renderQuiz()});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;
+  A[b.dataset.q]=+b.dataset.v;isSample=false;save();
+  const li=b.closest('.item');li.classList.add('ans');
+  li.querySelectorAll('.ox button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  renderTabs();renderCount();
+});
+$('prev').onclick=()=>{if(cur>0){cur--;renderQuiz();$('quiz').scrollIntoView()}};
+$('next').onclick=()=>{cur=(cur+1)%5;renderQuiz();$('quiz').scrollIntoView()};
+$('reset').onclick=()=>{A={};isSample=false;save();cur=0;$('result').hidden=true;renderQuiz();toast('응답을 모두 지웠습니다')};
+$('sample').onclick=()=>{
+  /* 예시: 2~3단계 수준의 실무자 */
+  const yes=['use1','use2','use4','use5','use6','use7','eth1','eth2','eth4','eth5','eth6','eth7','thk1','thk2','thk4','thk5','thk6','thk7','thk9','meta1','meta2','meta4','meta5','meta6','meta7','ctx1','ctx2','ctx4','ctx5','ctx6','use8'];
+  A={};items.forEach(q=>A[q.id]=yes.includes(q.id)?1:0);isSample=true;save();renderQuiz();toast('예시 응답을 채웠습니다');
+};
+$('submit').onclick=()=>{showResult();$('result').scrollIntoView()};
+$('redo').onclick=()=>{$('quiz').scrollIntoView()};
+
+function showResult(){
+  const R=calc(),S=STAGES[R.fin-1];
+  $('result').hidden=false;
+  $('rlv').textContent=R.fin+'단계';
+  $('rname').textContent=S.name;
+  $('rpersona').textContent=`${S.p}: ${S.d}`;
+  $('rsampleNote').hidden=!isSample;
+  const weakN=R.ds.filter(d=>d.weak).length;
+  $('rkpis').innerHTML=`<div><b>${R.total}</b>총점 / 170</div><div><b>${R.safe}</b>안전·윤리 Core / 23</div><div><b>${R.prac}</b>공공 실무 Core / 12</div><div><b>${weakN}</b>보완 영역</div>`;
+  ladder($('rladder'),R.fin);
+
+  const minSt=Math.min(...R.ds.map(d=>d.stage)),lows=R.ds.filter(d=>d.stage===minSt).map(d=>d.name).join(', ');
+  const ng=GATE[R.gate+1],gateWhy=R.gate>=5?'5단계 기준까지 충족':`${R.gate+1}단계 진입에 `+[R.safe<ng.s?`안전·윤리 ${ng.s}점`:'',R.prac<ng.p?`공공 실무 ${ng.p}점`:''].filter(Boolean).join('·')+' 필요';
+  const bandWhy=R.band>=5?'5단계 구간':`${R.band+1}단계까지 ${BAND[R.band+1]-R.total}점 부족`;
+  const J=[
+    ['총점 구간',R.band,`${R.total}점 · ${bandWhy}`],
+    ['영역 조건',R.area,`가장 낮은 영역: ${lows} ${minSt?minSt+'단계':'(1단계 문항 미충족, 1단계로 처리)'}`],
+    ['핵심 기준(Core Gate)',R.gate,`안전·윤리 ${R.safe}점 · 공공 실무 ${R.prac}점 · ${gateWhy}`]];
+  $('judge').innerHTML=J.map(([t,v,d])=>`<div class="jc${v===R.fin&&R.fin<5?' lim':''}"><div class="t">${t}</div><div class="v">${v}단계</div><div class="d">${esc(d)}</div></div>`).join('')+
+    `<div class="jc fin"><div class="t">최종 판정</div><div class="v">${R.fin}단계</div><div class="d">세 기준 중 최솟값</div></div>`;
+
+  const today=new Date(),fmt=t=>`${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}.`;
+  $('pdate').textContent=fmt(today);for(const k of ['porg','pname'])$(k+'v').textContent=$(k).value||'-';
+  const nx=new Date(today.getFullYear(),today.getMonth()+6,today.getDate());
+  const sc=(n,cls,k)=>{const S2=STAGES[n-1],D=DEF[n];return `<div class="sc2 ${cls}"><div class="k">${k}</div><h3>${n}단계 ${S2.name}</h3><dl><dt>정의</dt><dd>${D.def}</dd><dt>역량 기준</dt><dd>${D.comp}</dd><dt>대표 행동 기준</dt><dd>${D.act}</dd></dl></div>`};
+  $('cmp').innerHTML=sc(R.fin,'','현재 단계')+(R.fin<5?sc(R.fin+1,'next','다음 목표 단계'):`<div class="sc2 next"><div class="k">다음 역할</div><h3>부서별 AI 활용 리더</h3><p>4~5단계 인력을 부서별 AI 활용 리더로 지정해 표준 템플릿과 자동화 사례를 확산함으로써 개인 역량을 조직 성과로 연결합니다.</p></div>`);
+  $('trans').textContent=R.fin<5?`${R.fin}단계 → ${R.fin+1}단계 전환: ${TRANS[R.fin]}`:'5단계는 팀·조직 단위 AI 활용 흐름, 표준 템플릿, 운영 가이드를 설계·배포하는 단계입니다.';
+  const tgt=Math.min(5,R.fin+1);
+  const todo=R.ds.map(d=>({d,qs:items.filter(q=>q.d===d.k&&q.st===tgt&&A[q.id]!==1)})).filter(x=>x.qs.length);
+  $('todotitle').textContent=R.fin<5?`${tgt}단계 실천 과제`:'5단계 유지·확산 과제';
+  $('todo').innerHTML=todo.length?todo.map(x=>`<div class="rc"><div class="k">${x.d.name} · ${x.qs.length}개</div><ul>${x.qs.map(q=>`<li><span>${esc(q.tx)}</span></li>`).join('')}</ul></div>`).join(''):`<div class="rc"><h3>${tgt}단계 문항을 모두 충족했습니다</h3><p>${R.fin<5?'다음 단계 판정을 막는 다른 기준(총점 구간, 아래 단계 문항, 핵심 기준)을 판정 근거에서 확인하세요.':'5단계 문항을 모두 충족했습니다. 활용 구조의 지속 개선과 조직 확산에 집중하세요.'}</p></div>`;
+  const lvl=st=>st>=5?2:st>=3?1:0;
+  $('dbars').innerHTML=R.ds.map(d=>`<div class="bar"><div class="top"><span class="nm">${d.name}${d.weak?'<span class="tag">보완 필요</span>':''}</span><span class="sc">${d.score}<small> / ${d.max}</small></span></div>
+    <div class="axis" aria-label="수준 축">${AXIS[d.k].map((a,i)=>`<span class="${i===lvl(d.stage)?'on':''}">${a}</span>`).join('')}</div>
+    <div class="track${d.weak?' weak':''}"><i style="width:${d.score/d.max*100}%"></i><u></u></div>
+    <div class="meta">영역 단계 ${d.stage?d.stage+'단계':'1단계 미만'}${d.stage<5&&d.nextMiss.length?` · ${Math.min(5,d.stage+1)}단계 문항 ${d.nextMiss.length}개 미충족(${d.nextMiss.map(q=>q.no+'번').join(', ')})`:''}</div>
+    <div class="mean">공공행정 적용 의미: ${MEAN[d.k]}</div><div class="basis">설계 근거: ${BASIS[d.k]}</div></div>`).join('');
+
+  const gbar=(nm,v,max,key)=>`<div class="bar gate"><div class="top"><span class="nm">${nm}</span><span class="sc">${v}<small> / ${max}</small></span></div>
+    <div class="track"><i style="width:${v/max*100}%"></i>${[3,4,5].filter((n,i,a)=>a.findIndex(m=>GATE[m][key]===GATE[n][key])===i).map(n=>`<u style="left:${GATE[n][key]/max*100}%"></u><em style="left:${GATE[n][key]/max*100}%;top:${n===4?40:22}px">${[3,4,5].filter(m=>GATE[m][key]===GATE[n][key]).join('·')}단계 ${GATE[n][key]}</em>`).join('')}</div></div>`;
+  $('gates').innerHTML=gbar('AI 안전·윤리 (6문항)',R.safe,23,'s')+gbar('공공 실무 활용 (4문항)',R.prac,12,'p');
+  const miss=[...R.cs,...R.cp].filter(q=>A[q.id]!==1);
+  $('missCore').innerHTML=miss.length?`<h3 style="margin:18px 0 8px">아직 O가 아닌 핵심 문항</h3><ul class="small" style="padding-left:18px;margin:0">${miss.map(q=>`<li><b>${DOMAINS[q.di].name} ${q.no}번</b> ${esc(q.tx)}</li>`).join('')}</ul>`:'<p style="margin-top:16px;font-weight:600">핵심 문항 10개를 모두 충족했습니다.</p>';
+
+  const cards=[];
+  if(R.fin<5){const e=EDU[R.fin];cards.push(`<div class="rc"><div class="k">다음 단계 공통교육 · Level ${R.fin} → ${e.to}</div><h3>${e.t}</h3><p>${e.d}</p></div>`)}
+  else cards.push(`<div class="rc"><div class="k">5단계 · 조직 확산</div><h3>부서별 AI 활용 리더 역할</h3><p>표준 템플릿과 자동화 사례를 부서에 확산하고, 진단·교육·재진단 주기(반기 또는 연 단위)에 맞춰 활용 구조를 지속 개선합니다.</p></div>`);
+  if(R.gate<Math.min(R.band,R.area)||R.gate<5&&R.gate===R.fin){
+    const need=GATE[R.gate+1]||GATE[5];
+    cards.push(`<div class="rc alert"><div class="k">핵심 기준 미달 · 우선 보완</div><h3>안전·윤리와 공공 실무 문항부터</h3><p>${R.gate+1}단계로 인정받으려면 안전·윤리 ${need.s}점(현재 ${R.safe}점), 공공 실무 ${need.p}점(현재 ${R.prac}점) 이상이 필요합니다. 총점이 높아도 이 기준을 넘지 못하면 상위 단계로 판정되지 않습니다.</p></div>`)}
+  const weak=R.ds.filter(d=>d.weak);
+  cards.push(weak.length?`<div class="rc alert"><div class="k">취약 영역 보완교육 · ${weak.length}개 영역</div><h3>${weak.map(d=>d.name).join(', ')}</h3><ul>${weak.map(d=>`<li>${d.name}: ${d.score}점 (기준 ${Math.floor(d.max/2)}점 이하)</li>`).join('')}</ul></div>`
+    :`<div class="rc"><div class="k">취약 영역 보완교육</div><h3>대상 영역 없음</h3><p>모든 영역이 만점의 50%를 넘었습니다.</p></div>`);
+  cards.push(`<div class="rc"><div class="k">재진단</div><h3>${fmt(nx)} 무렵 다시 진단</h3><p>진단·교육·재진단 주기를 반기 또는 연 단위로 운영해 성장 추이를 관리합니다. 교육 이수 후 같은 문항으로 다시 진단해 향상 여부와 기준 충족을 확인하세요.</p></div>`);
+  cards.push(`<div class="rc"><div class="k">서울시 AI 역량 내재화 로드맵 · 단기(1~2년) 관리 지표</div><h3>전 직원 70% Level 2 이상</h3><p>전산·통신직은 70% Level 3 이상이 목표입니다. 현재 판정 ${R.fin}단계는 일반 목표(Level 2)를 ${R.fin>=2?'충족':'아직 충족하지 못'}하고, 전산·통신직 목표(Level 3)를 ${R.fin>=3?'충족':'아직 충족하지 못'}합니다.</p></div>`);
+  $('rectitle').textContent=R.fin<5?`${R.fin+1}단계로 가는 길`:'조직으로 넓히는 길';
+  $('reccards').innerHTML=cards.join('');
+
+  $('gap').innerHTML=`<thead><tr><th>영역</th><th>인식 단계</th><th>행동 단계</th><th>해석</th></tr></thead><tbody>`+R.ds.map(d=>{
+    const g=d.perc-d.beh;const t=!d.perc?'단계 인식 문항 모두 X':g>=2?'스스로 생각하는 수준이 실제 수행보다 높음':g<=-2?'실제 수행이 스스로 생각하는 수준보다 높음':'대체로 일치';
+    return `<tr><td>${d.name}</td><td>${d.perc?d.perc+'단계':'-'}</td><td>${d.beh}단계</td><td>${t}</td></tr>`}).join('')+'</tbody>';
+
+  window._summary=`[AI 실무역량 자가진단 결과]\n최종: ${R.fin}단계 ${S.name} (${S.p})\n총점 ${R.total}/170 · 안전·윤리 Core ${R.safe}/23 · 공공 실무 Core ${R.prac}/12\n판정: 총점 구간 ${R.band}단계 / 영역 조건 ${R.area}단계 / Core Gate ${R.gate}단계\n영역별: ${R.ds.map(d=>`${d.name} ${d.score}/${d.max}${d.weak?'(보완)':''}`).join(', ')}\n다음 교육: ${R.fin<5?EDU[R.fin].t:'부서별 AI 활용 리더 역할'}\n진단일: ${fmt(today)} · 재진단 권장: ${fmt(nx)}`;
+}
+
+const doPrint=()=>{try{window.print()}catch(e){}toast('인쇄 창이 열리지 않으면 GitHub Pages 배포본에서 실행하세요')};
+for(const k of ['porg','pname'])$(k).addEventListener('input',()=>{$(k+'v').textContent=$(k).value||'-'});
+$('print').onclick=doPrint;$('print2').onclick=doPrint;
+$('savehtml').onclick=()=>{
+  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+  const r=$('result').cloneNode(true);r.hidden=false;
+  r.querySelectorAll('.noprint,.nav,[hidden]').forEach(x=>x.remove());
+  r.querySelectorAll('input').forEach(x=>{x.remove()});
+  r.querySelectorAll('.ponly').forEach(x=>{x.classList.remove('ponly');if(!x.textContent)x.textContent='-'});r.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  const f=document.querySelector('footer').outerHTML;
+  const html='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 실무역량 자가진단 결과</title><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+r.outerHTML+f+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const t=new Date();a.download=`AI-diagnosis-report_${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.html`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('다운로드가 시작되지 않으면 GitHub Pages 배포본에서 실행하세요');
+};
+const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('savejson').onclick=()=>{
+  const R=calc(),t=new Date();
+  const rid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const rec={tool:'ai-diag',version:AIDX.VERSION,id:rid,date:ymd(t),group:$('pgroup').value,dept:$('pdept').value.trim().slice(0,20),answers:Object.fromEntries(AIDX.ids.map(k=>[k,A[k]===1?1:0])),
+    result:{final:R.fin,total:R.total,safe:R.safe,prac:R.prac,band:R.band,area:R.area,gate:R.gate,domains:Object.fromEntries(R.ds.map(d=>[d.k,d.score]))},sample:isSample||undefined};
+  dl(`AI-diagnosis_${ymd(t).replace(/-/g,'')}.json`,JSON.stringify(rec,null,1),'application/json');
+  toast('다운로드가 시작되지 않으면 GitHub Pages 배포본에서 실행하세요');
+};
+$('prevfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let P;try{P=JSON.parse(await f.text())}catch(x){toast('결과 파일을 읽을 수 없습니다');return}
+  if(!P||P.tool!=='ai-diag'||!P.answers||!AIDX.ids.every(k=>P.answers[k]===0||P.answers[k]===1)){toast('이 진단의 결과 파일이 아닙니다');return}
+  const B=AIDX.calc(P.answers),N=calc();
+  const d=(a,b)=>{const v=b-a;return v>0?`+${v}`:v<0?`${v}`:'변화 없음'};
+  const rows=[['최종 단계',B.fin+'단계',N.fin+'단계',d(B.fin,N.fin)],['총점 (170)',B.total,N.total,d(B.total,N.total)],['안전·윤리 Core (23)',B.safe,N.safe,d(B.safe,N.safe)],['공공 실무 Core (12)',B.prac,N.prac,d(B.prac,N.prac)],
+    ...N.ds.map((x,i)=>[`${x.name} (${x.max})${x.weak?' · 보완 필요':''}`,B.ds[i].score,x.score,d(B.ds[i].score,x.score)])];
+  const pd=/^\d{4}-\d{2}-\d{2}$/.test(P.date)?P.date:'날짜 미상';
+  $('prevtitle').textContent=`재진단 비교: ${pd} → ${ymd(new Date())}`;
+  $('prevtable').innerHTML=`<thead><tr><th>항목</th><th>이전</th><th>이번</th><th>변화</th></tr></thead><tbody>`+rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('prevband').hidden=false;$('prevband').scrollIntoView();
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(window._summary||'');toast('결과 요약을 복사했습니다')}catch(e){toast('복사가 차단되었습니다')}};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+renderQuiz();
+if(items.every(q=>A[q.id]!==undefined))showResult();
+}
+</script>
+</body>
+</html>
